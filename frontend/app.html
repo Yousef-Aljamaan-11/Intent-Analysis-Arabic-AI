@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <title>Arabic Intent AI</title>
+
+    <style>
+        /* ═══════════════════════════════════════════════════════════
+           🎨 BASE STYLES - الأساسيات المشتركة
+           ═══════════════════════════════════════════════════════════ */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           🎨 CSS VARIABLES - متغيرات الألوان الديناميكية
+           ═══════════════════════════════════════════════════════════ */
+
+        :root {
+            --bg-main: #020617;
+            --accent: #22c55e;
+            --glow: rgba(34,197,94,0.6);
+            --badge-bg: linear-gradient(135deg,#22c55e,#16a34a);
+        }
+
+        /* AI Mode Variables */
+        body.ai-mode {
+            --accent: #a855f7;
+            --glow: rgba(168,85,247,0.9);
+            --badge-bg: linear-gradient(135deg,#7c3aed,#22d3ee);
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           📱 REGULAR MODE - التصميم الأساسي (الوضع العادي)
+           ═══════════════════════════════════════════════════════════ */
+
+        body {
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, #020617, #020617 40%, #000 100%);
+            color: #e5e7eb;
+            overflow: hidden;
+            background-image:
+               radial-gradient(circle at 10% 20%, rgba(56,189,248,0.22) 0, transparent 55%),
+               radial-gradient(circle at 80% 80%, rgba(139,92,246,0.30) 0, transparent 55%),
+               radial-gradient(circle at 10% 90%, rgba(34,197,94,0.28) 0, transparent 55%);
+            background-size: 160% 160%;
+            animation: bgMove 22s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgMove {
+            0%   { background-position: 0% 0%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 50% 100%; }
+        }
+
+        .glow-orbit {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-orbit::before,
+        .glow-orbit::after {
+            content: "";
+            position: absolute;
+            border-radius: 999px;
+            filter: blur(45px);
+            opacity: 0.45;
+            mix-blend-mode: screen;
+        }
+
+        .glow-orbit::before {
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, #4f46e5, transparent 70%);
+            top: 8%;
+            right: 18%;
+            animation: orbitPurple 18s linear infinite;
+        }
+
+        .glow-orbit::after {
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, #22c55e, transparent 70%);
+            bottom: 4%;
+            left: 12%;
+            animation: orbitGreen 22s linear infinite;
+        }
+
+        @keyframes orbitPurple {
+            0%   { transform: translate(0,0);   opacity: .35; }
+            50%  { transform: translate(-40px,35px); opacity:.75;}
+            100% { transform: translate(30px,-25px); opacity:.45;}
+        }
+
+        @keyframes orbitGreen {
+            0%   { transform: translate(0,0);   opacity:.35;}
+            50%  { transform: translate(35px,-40px); opacity:.8;}
+            100% { transform: translate(-25px,25px); opacity:.45;}
+        }
+
+        .app-page {
+            animation: appEnter 0.9s ease forwards;
+            position: relative;
+            z-index: 20;
+        }
+
+        @keyframes appEnter {
+            from {
+                opacity: 0;
+                transform: scale(0.97) translateY(18px);
+                filter: blur(8px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1100px;
+            padding: 22px;
+        }
+
+        .app-card {
+            width: 100%;
+            max-width: 1350px;
+            min-height: 560px;
+            border-radius: 26px;
+            padding: 26px 32px 24px;
+            background: radial-gradient(circle at top left,
+                rgba(15,23,42,0.98),
+                rgba(15,23,42,0.94));
+            border: 1px solid rgba(148,163,184,0.5);
+            box-shadow:
+                0 40px 120px rgba(0,0,0,0.95),
+                0 0 0 1px rgba(15,23,42,0.95),
+                0 0 80px rgba(56,189,248,0.45);
+            backdrop-filter: blur(18px);
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .app-header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 16px;
+        }
+
+        .title-block h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #f9fafb;
+        }
+
+        .title-block p {
+            font-size: 13px;
+            margin-top: 4px;
+            color: #9ca3af;
+        }
+
+        .badge {
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            background: radial-gradient(circle at top left, #22c55e, #16a34a);
+            color: #e5f9ec;
+            box-shadow: 0 0 26px rgba(22,163,74,0.95);
+            border: 1px solid rgba(190,242,100,0.9);
+            animation: pulseBadge 2.2s ease-in-out infinite;
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { transform: translateY(0); box-shadow:0 0 18px rgba(22,163,74,0.65); }
+            50%      { transform: translateY(-1px) scale(1.02); box-shadow:0 0 32px rgba(22,163,74,1); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           💬 CHAT PANEL - لوحة المحادثة
+           ═══════════════════════════════════════════════════════════ */
+
+        .chat-panel {
+            border-radius: 22px;
+            min-height: 420px;
+            background: radial-gradient(circle at top left,
+                        rgba(15,23,42,0.96),
+                        rgba(15,23,42,0.98));
+            border: 1px solid rgba(75,85,99,0.85);
+            padding: 14px 12px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 70vh;
+            overflow-y:auto;
+            padding-right: 10px;
+        }
+
+        .chat-log {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scrollbar-width: thin;
+        }
+
+        .chat-log::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-log::-webkit-scrollbar-thumb {
+            background: rgba(75,85,99,0.9);
+            border-radius: 999px;
+        }
+
+        .msg-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .msg-row.user {
+            justify-content: flex-end;
+        }
+
+        .msg-row.bot {
+            justify-content: flex-start;
+        }
+
+        .msg-bubble {
+            max-width: 90%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 16px;
+            line-height: 1.8;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .msg-row.user .msg-bubble {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #eef2ff;
+            border-color: rgba(191,219,254,0.7);
+            box-shadow:
+                0 0 20px rgba(129,140,248,0.8),
+                0 0 40px rgba(59,130,246,0.6);
+            animation: bubbleUserPulse 3s ease-in-out infinite;
+        }
+
+        .msg-row.bot .msg-bubble {
+            background: linear-gradient(145deg,
+                        rgba(15,23,42,0.98),
+                        rgba(15,23,42,0.92));
+            border-color: rgba(148,163,184,0.7);
+            color: #e5e7eb;
+            box-shadow: 0 0 16px rgba(15,23,42,0.9);
+        }
+
+        @keyframes bubbleUserPulse {
+            0%, 100% { box-shadow:0 0 15px rgba(129,140,248,0.6),0 0 30px rgba(59,130,246,0.4); }
+            50% { box-shadow:0 0 28px rgba(129,140,248,1),0 0 55px rgba(59,130,246,0.9); }
+        }
+
+        .bot-tag {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: #a5b4fc;
+            margin-bottom: 6px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           ⌨️ INPUT SECTION - منطقة الإدخال
+           ═══════════════════════════════════════════════════════════ */
+
+        .input-row {
+            margin-top: 6px;
+            border-radius: 14px;
+            border: 1px solid rgba(75,85,99,0.95);
+            background: radial-gradient(circle at top left,
+                        rgba(15,23,42,0.98),
+                        rgba(15,23,42,0.96));
+            display: flex;
+            align-items: center;
+            padding: 6px 8px;
+            gap: 8px;
+        }
+
+        .text-input {
+            flex: 1;
+            resize: none;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #e5e7eb;
+            font-size: 17px;
+            line-height: 1.7;
+            max-height: 110px;
+            min-height: 46px;
+            padding: 10px 12px;
+        }
+
+        .text-input::placeholder {
+            color: #6b7280;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            border: 1px solid rgba(75,85,99,0.9);
+            background: radial-gradient(circle at top left,
+                        rgba(15,23,42,0.98),
+                        rgba(15,23,42,0.96));
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #9ca3af;
+            transition: 0.15s ease;
+            font-size: 16px;
+        }
+
+        .icon-btn:hover {
+            color: #e5e7eb;
+            border-color: #f97316;
+            box-shadow: 0 0 16px rgba(249,115,22,0.9);
+        }
+
+        .send-btn {
+            padding: 0 22px;
+            height: 42px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: radial-gradient(circle at top left, #f97316, #ec4899);
+            color: #f9fafb;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow:
+                0 0 20px rgba(249,115,22,0.9),
+                0 0 45px rgba(236,72,153,0.85);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+        }
+
+        .send-btn:hover {
+            filter: brightness(1.08);
+            box-shadow:
+                0 0 28px rgba(249,115,22,1),
+                0 0 55px rgba(236,72,153,1);
+            transform: translateY(-1px);
+        }
+
+        .send-btn:active {
+            transform: translateY(1px) scale(0.98);
+            box-shadow:
+                0 0 14px rgba(249,115,22,0.7),
+                0 0 24px rgba(236,72,153,0.7);
+        }
+
+        .send-btn[disabled] {
+            opacity: 0.55;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .status-bar {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #9ca3af;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            display: none;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #22c55e;
+            box-shadow: 0 0 16px rgba(34,197,94,1);
+            display: inline-block;
+            margin-left: 4px;
+        }
+
+        .status-loading {
+            animation: pulse 1s infinite;
+            color: #e5e7eb;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           📊 RESULT PANEL - لوحة النتائج
+           ═══════════════════════════════════════════════════════════ */
+
+        .result-panel {
+            border-radius: 29px;
+            min-height: 420px;
+            background: radial-gradient(circle at top right,
+                        rgba(15,23,42,0.98),
+                        rgba(15,23,42,0.96));
+            border: 1px solid rgba(94,234,212,0.7);
+            padding: 14px 16px;
+            box-shadow:
+                0 0 30px rgba(45,212,191,0.6),
+                0 0 60px rgba(56,189,248,0.45);
+            position: relative;
+            overflow: hidden;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding-right: 10px;
+
+        }
+        .result-panel::-webkit-scrollbar {
+    width: 6px;
+}
+
+.result-panel::-webkit-scrollbar-thumb {
+    background: rgba(139,92,246,0.6);
+    border-radius: 999px;
+}
+
+.result-panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+        .result-panel::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            background: conic-gradient(from 180deg,
+                      rgba(45,212,191,0.2),
+                      rgba(129,140,248,0.6),
+                      rgba(56,189,248,0.7),
+                      rgba(248,250,252,0.05),
+                      rgba(45,212,191,0.2));
+            opacity: 0.75;
+            mix-blend-mode: screen;
+            animation: borderSweep 12s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes borderSweep {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #cbd5f5;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .result-title span {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(34,197,94,0.15);
+            border: 1px solid rgba(45,212,191,0.7);
+            color: #6ee7b7;
+        }
+
+        .result-main {
+            margin-top: 14px;
+            font-size: 38px;
+            font-weight: 900;
+            color: #ecfeff;
+            text-shadow:
+                0 0 12px rgba(34,197,94,0.9),
+                0 0 26px rgba(16,185,129,1),
+                0 0 55px rgba(56,189,248,0.9),
+                0 0 80px rgba(59,130,246,1);
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 26px;
+            border-radius: 18px;
+            background: radial-gradient(circle at top left,
+                        rgba(16,185,129,0.25),
+                        rgba(15,23,42,0.4));
+            border: 2px solid rgba(45,212,191,0.9);
+            animation: cyberGlow 2.3s ease-in-out infinite;
+        }
+
+        @keyframes cyberGlow {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow:
+                    0 0 20px rgba(16,185,129,0.7),
+                    0 0 40px rgba(34,197,94,0.8),
+                    0 0 75px rgba(56,189,248,0.8);
+            }
+            50% {
+                transform: scale(1.06);
+                box-shadow:
+                    0 0 30px rgba(16,185,129,1),
+                    0 0 55px rgba(34,197,94,1),
+                    0 0 110px rgba(56,189,248,1);
+            }
+        }
+
+        .result-cleaned {
+            margin-top: 18px;
+            font-size: 18px;
+            color: #f1f5f9;
+        }
+
+        .result-cleaned span {
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+
+        .result-empty {
+            font-size: 13px;
+            color: #9ca3af;
+            margin-top: 6px;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           🏷️ INTENT TAGS - علامات النيّات
+           ═══════════════════════════════════════════════════════════ */
+
+        .intent-tag {
+            padding: 6px 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 26px;
+            display: inline-block;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .intent-shak {
+            color: #d8b4fe;
+            border: 2px solid #c084fc;
+            box-shadow: 0 0 20px #c084fc, 0 0 40px #a855f7;
+        }
+
+        .intent-talab {
+            color: #93c5fd;
+            border: 2px solid #60a5fa;
+            box-shadow: 0 0 20px #60a5fa, 0 0 40px #3b82f6;
+        }
+
+        .intent-angry {
+            color: #fecaca;
+            border: 2px solid #f87171;
+            box-shadow: 0 0 20px #f87171, 0 0 45px #ef4444;
+        }
+
+        .intent-threat {
+            color: #fda4af;
+            border: 2px solid #fb7185;
+            box-shadow: 0 0 20px #fb7185, 0 0 50px #e11d48;
+        }
+
+        .intent-compliment {
+            color: #fbcfe8;
+            border: 2px solid #f472b6;
+            box-shadow: 0 0 20px #f472b6, 0 0 40px #ec4899;
+        }
+
+        .intent-neutral {
+            color: #e5e7eb;
+            border: 2px solid #9ca3af;
+            box-shadow: 0 0 10px #9ca3af;
+        }
+
+        .intent-thanks {
+            color: #bbf7d0;
+            border: 2px solid #4ade80;
+            box-shadow: 0 0 20px #4ade80, 0 0 40px #22c55e;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           🔘 MODE TOGGLE BUTTON - زر التبديل بين الأوضاع
+           ═══════════════════════════════════════════════════════════ */
+
+        .mode-toggle {
+            position: fixed;
+            top: 28px;
+            right: 28px;
+            z-index: 9999;
+            padding: 18px 36px;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: .15em;
+            border-radius: 999px;
+            border: 2px solid #22c55e;
+            background: radial-gradient(circle at top left, #22c55e, #16a34a);
+            color: #052e1a;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(34,197,94,.9),
+                        0 0 80px rgba(34,197,94,.7);
+            transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+        }
+
+        .mode-toggle:hover {
+            transform: scale(1.08);
+            filter: brightness(1.05);
+            box-shadow: 0 0 45px rgba(34,197,94,1),
+                        0 0 120px rgba(34,197,94,.9);
+        }
+
+
+
+        /* ═══════════════════════════════════════════════════════════
+           🤖 AI MODE STYLES - تصميم وضع الذكاء الاصطناعي
+           ═══════════════════════════════════════════════════════════ */
+
+        /* 🧠 Neural Network Canvas - الشبكة العصبية */
+        #neuralCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+
+        body.ai-mode #neuralCanvas {
+            opacity: 1;
+        }
+
+        /* Background - الخلفية */
+        body.ai-mode {
+            background:
+                radial-gradient(circle at top, #020617, #000 70%),
+                radial-gradient(circle at 20% 30%, rgba(139,92,246,0.25), transparent 60%),
+                radial-gradient(circle at 80% 70%, rgba(56,189,248,0.35), transparent 60%);
+        }
+
+        /* 💎 GLASSMORPHISM - تأثير الزجاج */
+        body.ai-mode .app-card {
+            background: rgba(15, 23, 42, 0.3) !important;
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(167,139,250,0.4);
+            box-shadow:
+                0 40px 120px rgba(0,0,0,0.7),
+                0 0 80px rgba(167,139,250,.4),
+                0 0 160px rgba(139,92,246,.3),
+                inset 0 0 80px rgba(167,139,250,0.1);
+        }
+
+        body.ai-mode .chat-panel {
+            background: rgba(15, 23, 42, 0.25) !important;
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(167,139,250,0.3);
+            box-shadow: 0 0 40px rgba(139,92,246,0.3);
+        }
+
+        body.ai-mode .result-panel {
+            background: rgba(15, 23, 42, 0.25) !important;
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border-color: rgba(192,132,252,.6);
+            box-shadow:
+                0 0 40px rgba(192,132,252,.5),
+                0 0 90px rgba(167,139,250,.4);
+        }
+
+        body.ai-mode .input-row {
+            background: rgba(15, 23, 42, 0.4) !important;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-color: rgba(167,139,250,0.4);
+        }
+
+        /* Title - العنوان */
+        body.ai-mode .title-block h1 {
+            color: #c4b5fd;
+            text-shadow: 0 0 20px rgba(139,92,246,1);
+        }
+
+        /* Badge - الشارة */
+        body.ai-mode .badge {
+            background: linear-gradient(135deg, #7c3aed, #22d3ee);
+            box-shadow: 0 0 35px rgba(139,92,246,1);
+            border-color: #a78bfa;
+        }
+
+        /* Chat Messages */
+        body.ai-mode .msg-row.user .msg-bubble {
+            font-size: 18px;
+            background: linear-gradient(135deg, rgba(124,58,237,0.6), rgba(139,92,246,0.7));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-color: rgba(192,132,252,0.6);
+            box-shadow:
+                0 0 25px rgba(139,92,246,0.7),
+                0 0 60px rgba(124,58,237,0.5);
+        }
+
+        body.ai-mode .msg-row.bot .msg-bubble {
+            font-size: 17px;
+            background: rgba(124,58,237,0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-color: rgba(167,139,250,0.5);
+            box-shadow: 0 0 30px rgba(139,92,246,0.4);
+        }
+
+        body.ai-mode .bot-tag {
+            color: #c4b5fd;
+            text-shadow: 0 0 12px rgba(139,92,246,1);
+        }
+
+        /* Intent Tags */
+        body.ai-mode .intent-tag {
+            box-shadow:
+                0 0 25px currentColor,
+                0 0 55px rgba(139,92,246,0.9);
+        }
+        .ai-confidence {
+    font-size: 22px;
+    font-weight: 900;
+    color: #a78bfa;
+    text-shadow:
+        0 0 12px #a78bfa,
+        0 0 28px #7c3aed,
+        0 0 55px rgba(139,92,246,0.9);
+    background: rgba(15,23,42,0.6);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(167,139,250,0.7);
+    display: inline-block;
+    margin-inline-start: 10px;
+}
+
+/* ═════════════════════════════════════
+   🚪 AI MODE CURTAIN (الباب)
+   ═════════════════════════════════════ */
+
+#aiCurtain {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(
+        circle at top,
+        #020617,
+        #020617 40%,
+        #000 100%
+    );
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-100%);
+    transition: transform 1s cubic-bezier(0.77, 0, 0.18, 1);
+    cursor: pointer;
+}
+
+#aiCurtain.active {
+    transform: translateY(0);
+}
+
+#aiCurtain.hide {
+    transform: translateY(100%);
+}
+
+.curtain-text {
+    text-align: center;
+    font-size: 42px;
+    font-weight: 900;
+    color: #c4b5fd;
+    letter-spacing: 0.2em;
+    text-shadow:
+        0 0 25px rgba(139,92,246,1),
+        0 0 60px rgba(124,58,237,0.9);
+}
+
+.curtain-text span {
+    display: block;
+    margin-top: 14px;
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    color: #a78bfa;
+    opacity: 0.9;
+}
+.curtain-title {
+    font-size: 64px;
+    font-weight: 900;
+    letter-spacing: 0.35em;
+    margin-bottom: 16px;
+}
+
+.curtain-sub {
+    font-size: 18px;
+    letter-spacing: 0.25em;
+    color: #a78bfa;
+    margin-bottom: 22px;
+}
+
+.curtain-story {
+    font-size: 22px;
+    line-height: 1.9;
+    color: #e9d5ff;
+    margin-bottom: 28px;
+}
+
+.curtain-story b {
+    color: #c4b5fd;
+    text-shadow: 0 0 18px rgba(139,92,246,1);
+}
+
+.curtain-action {
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    color: #a78bfa;
+    opacity: 0.85;
+    animation: pulseText 2.5s infinite;
+}
+
+@keyframes pulseText {
+    0%,100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+.curtain-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(139,92,246,0.35), transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(56,189,248,0.35), transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(124,58,237,0.25), transparent 60%);
+    animation: bgFloat 18s ease-in-out infinite alternate;
+    z-index: 0;
+}
+
+@keyframes bgFloat {
+    0% { transform: scale(1) translateY(0); }
+    100% { transform: scale(1.15) translateY(-40px); }
+}
+
+.curtain-text {
+    position: relative;
+    z-index: 1;
+}
+
+
+
+        /* ═══════════════════════════════════════════════════════════
+           📝 نهاية الـ CSS
+           ═══════════════════════════════════════════════════════════ */
+    </style>
+</head>
+<body>
+
+ <!-- 🧠 LIVE BACKGROUND (مرة وحدة فقط) -->
+    <canvas id="neuralCanvas"></canvas>
+
+    <!-- 🟣 AI MODE CURTAIN -->
+    <div id="aiCurtain" class="ai-curtain" onclick="closeCurtain()">
+        <div class="curtain-bg"></div>
+        <div class="curtain-text">
+            <div class="curtain-title">AI MODE</div>
+            <div class="curtain-sub">فهم أعمق • سياق • تحليل ذكي</div>
+
+            <div class="curtain-story">
+                لم نعد نحلل كلمات…<br>
+                بل نفهم <b>النية خلف الكلام</b>
+            </div>
+
+            <div class="curtain-action">
+                اضغط للدخول
+            </div>
+        </div>
+    </div>
+
+    <!-- 🟢 APP CONTENT -->
+    <div class="app-page">
+        <!-- كل الشات والنتائج هون -->
+    </div>
+
+    <!-- 🔘 Mode Toggle Button -->
+    <button id="modeToggle" class="mode-toggle" onclick="toggleMode()">
+        ⚡ AI MODE
+    </button>
+
+<div class="app-page">
+    <div class="glow-orbit"></div>
+
+    <div class="app-shell">
+        <div class="app-card">
+            <div class="app-header">
+                <div class="title-block">
+                    <h1>Arabic Intent AI</h1>
+                    <p>حلّل النية من النص العربي باستخدام نموذج ذكاء اصطناعي مدرَّب خصيصاً.</p>
+                </div>
+                <div class="badge">INTENT • AI</div>
+            </div>
+
+            <div class="chat-panel">
+                <div id="chatLog" class="chat-log">
+                    <div class="msg-row bot">
+                        <div class="msg-bubble">
+                            <div class="bot-tag">نظام تحليل النية</div>
+                            أهلاً بك 👋<br>
+                            اكتب جملة عربية (أو أكثر من جملة) وسأحاول فهم النية خلف كلامك.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <textarea
+                        id="textInput"
+                        class="text-input"
+                        placeholder="اكتب هنا مثلاً: &quot;ممكن تساعدني لو سمحت؟&quot;"></textarea>
+
+                    <div class="actions">
+                        <button class="icon-btn" id="voiceBtn" title="قريباً: إدخال صوت">
+                            🎤
+                        </button>
+                        <button class="send-btn" id="sendBtn" onclick="analyze()">
+                            <span>تحليل</span>
+                            <span>⚡</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="status-bar">
+                    <span id="statusText">
+                        متصل بالـ API المحلي
+                        <span class="status-dot"></span>
+                    </span>
+                    <span style="opacity:.75;">/predict • 127.0.0.1:8000</span>
+                </div>
+            </div>
+
+            <div class="result-panel">
+                <div class="result-content" id="resultBox">
+                    <div class="result-title">
+                        النتيجة الحالية
+                        <span>جاهز للتحليل</span>
+                    </div>
+                    <div class="result-empty">
+                        اكتب نصاً في خانة المحادثة على اليمين، وستظهر النتيجة هنا بشكل واضح ✨
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://127.0.0.1:8000/predict";
+    const chatLog = document.getElementById("chatLog");
+    const textInput = document.getElementById("textInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusText = document.getElementById("statusText");
+    const resultBox = document.getElementById("resultBox");
+
+    function appendMessage(role, content) {
+        const row = document.createElement("div");
+        row.className = "msg-row " + (role === "user" ? "user" : "bot");
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        if (role === "bot") {
+            const tag = document.createElement("div");
+            tag.className = "bot-tag";
+            tag.textContent = "تحليل النية";
+            bubble.appendChild(tag);
+        }
+
+        const textDiv = document.createElement("div");
+        textDiv.innerHTML = content;
+        bubble.appendChild(textDiv);
+
+        row.appendChild(bubble);
+        chatLog.appendChild(row);
+        chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function normalizeIntentLabel(label) {
+        if (!label) return "";
+        return label
+            .replace(/[\u0617-\u061A\u064B-\u0652]/g, "")
+            .replace(/\s+/g, "")
+            .replace(/_/g, "");
+    }
+
+    function updateResult(intent, cleaned, raw, confidence, topPredictions) {
+        const color = confidence >= 50 ? "#22c55e" : "#ef4444";
+
+        let alternativesHTML = "";
+        if (topPredictions && topPredictions.length > 1) {
+            alternativesHTML = topPredictions
+                .slice(1)
+                .map(p => `• ${p.label} (${p.score}%)`)
+                .join("<br>");
+        }
+
+        let explanation =
+            confidence >= 80
+                ? "النموذج واثق جدًا بسبب كلمات واضحة وصريحة"
+                : confidence >= 50
+                    ? "النموذج واثق نسبيًا لكن يوجد احتمال نية أخرى"
+                    : "النموذج غير واثق، النص يحتمل أكثر من تفسير";
+
+        resultBox.innerHTML = `
+            <div class="result-title">
+                نتيجة التحليل
+                <span>ML Prediction</span>
+            </div>
+
+            <div style="margin-top:6px; font-size:12px; color:#9ca3af;">
+                النص الأصلي:
+                <span style="color:#e5e7eb;">${raw}</span>
+            </div>
+
+            <div class="result-main">
+                🔍 النية المتوقعة:
+                <span class="intent-tag">${intent}</span>
+            </div>
+
+            <div style="margin-top:14px;">
+                <div style="font-size:18px; font-weight:700;">نسبة الثقة</div>
+
+                <div style="
+                    margin-top:6px;
+                    height:14px;
+                    border-radius:999px;
+                    background:#020617;
+                    border:1px solid ${color};
+                    overflow:hidden;
+                ">
+                    <div style="
+                        width:${confidence}%;
+                        height:100%;
+                        background:${color};
+                        box-shadow:0 0 25px ${color};
+                        transition:width 0.6s ease;
+                    "></div>
+                </div>
+
+                <div style="
+                    margin-top:8px;
+                    font-size:30px;
+                    font-weight:900;
+                    color:${color};
+                    text-shadow: 0 0 18px ${color}, 0 0 40px ${color};
+                ">
+                    ${confidence}%
+                </div>
+            </div>
+
+            ${
+                document.body.classList.contains("ai-mode")
+                ? `<div style="
+                    margin-top:18px;
+                    padding:16px 18px;
+                    border-radius:16px;
+                    background: rgba(124,58,237,0.2);
+                    backdrop-filter: blur(12px);
+                    border:1px solid rgba(167,139,250,0.6);
+                    box-shadow:0 0 40px rgba(139,92,246,0.6);
+                    font-size:17px;
+                    line-height:1.9;
+                    color:#f1f5f9;
+                ">
+                    🤖 <b>تحليل ذكي للنص:</b><br><br>
+                    بناءً على سياق الجملة وطريقة الصياغة، يبدو أن المتحدث
+                    <span style="color:#c4b5fd; font-weight:700;">
+                        ${explanation}
+                    </span>.
+                    <br><br>
+                    هذا النوع من التحليل يعتمد على فهم السياق الكامل
+                    وليس فقط كلمات منفردة.
+                </div>`
+                : `<div style="margin-top:12px; font-size:16px; color:#cbd5f5;">
+                    🧠 تفسير النموذج:<br>
+                    ${explanation}
+                </div>`
+            }
+
+            ${
+                alternativesHTML
+                    ? `<div style="
+                    margin-top:14px;
+                    font-size:20px;
+                    font-weight:800;
+                    color:#e5e7eb;
+                ">
+                    🔎 احتمالات أخرى:
+                    <div style="
+                        margin-top:8px;
+                        font-size:22px;
+                        font-weight:900;
+                        color:#a78bfa;
+                        text-shadow:0 0 12px #a78bfa;
+                    ">
+                        ${alternativesHTML}
+                    </div>
+                </div>`
+            : ""
+            }
+
+            <div class="result-cleaned">
+                🧼 بعد التنظيف:
+                <span>${cleaned}</span>
+            </div>
+        `;
+    }
+
+    async function analyze() {
+        const text = textInput.value.trim();
+        if (!text) {
+            appendMessage("bot", "⚠️ الرجاء إدخال نص قبل التحليل.");
+            return;
+        }
+
+        appendMessage("user", text);
+        textInput.value = "";
+        textInput.focus();
+
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<span>جارِ التحليل</span><span class="status-loading">⏳</span>';
+        statusText.innerHTML = 'يتم الاتصال بالنموذج المحلي… <span class="status-loading">●</span>';
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+    text: text,
+    mode: document.body.classList.contains("ai-mode") ? "ai" : "regular" ,
+    analysis_type: document.body.classList.contains("ai-mode") ? "timeline" : "global"
+})
+
+            });
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            const data = await response.json();
+            console.log("API response:", data);
+
+            const baseText =
+                "✅ تم تحليل النص بنجاح.<br>" +
+                "🧼 بعد التنظيف: <span style='color:#a5b4fc'>" +
+                (data.cleaned || "—") + "</span>";
+
+            appendMessage("bot", baseText);
+            if (data.mode === "regular") {
+    updateResult(
+        data.intent,
+        data.cleaned,
+        text,
+        data.confidence,
+        data.top_predictions
+    );
+} else if (data.mode === "ai") {
+    renderAITimeline(data);
+}
+        function renderAITimeline(data) {
+    const timelineHTML = data.timeline.map((item, index) => `
+        <div style="
+            margin-top:12px;
+            padding:14px 16px;
+            border-radius:14px;
+            background: rgba(124,58,237,0.18);
+            border:1px solid rgba(167,139,250,0.5);
+            box-shadow:0 0 25px rgba(139,92,246,0.45);
+        ">
+            <div style="font-size:14px; color:#c4b5fd; margin-bottom:6px;">
+                الجملة ${index + 1}
+            </div>
+
+            <div style="font-size:16px; margin-bottom:8px;">
+                "${item.sentence}"
+            </div>
+
+            <div style="font-size:15px;">
+                🧠 النية:
+                <span class="intent-tag">
+                    ${item.intent}
+                </span>
+                <span class="ai-confidence">
+                    ${item.confidence}%
+                </span>
+            </div>
+        </div>
+    `).join("");
+
+    resultBox.innerHTML = `
+        <div class="result-title">
+            🤖 AI MODE — تحليل زمني
+            <span>Context Aware</span>
+        </div>
+
+        <div style="
+            margin-top:16px;
+            font-size:22px;
+            font-weight:900;
+            color:#c4b5fd;
+            text-shadow:0 0 18px rgba(139,92,246,1);
+        ">
+            🎯 النية المسيطرة:
+            <span class="intent-tag">${data.dominant_intent}</span>
+        </div>
+
+        <div style="margin-top:18px;">
+            ${timelineHTML}
+        </div>
+    `;
+}
+
+
+
+            statusText.innerHTML =
+                'متصل بالـ API المحلي <span class="status-dot"></span>';
+
+        } catch (err) {
+            console.error(err);
+            appendMessage(
+                "bot",
+                "❌ حدث خطأ أثناء الاتصال بالخادم.<br>" +
+                "تأكد أن السيرفر يعمل على <code>127.0.0.1:8000</code> ثم حاول مرة أخرى."
+            );
+            resultBox.innerHTML = `
+                <div class="result-title">
+                    خطأ في الاتصال
+                    <span style="background:rgba(248,113,113,0.16);border-color:rgba(248,113,113,0.7);color:#fecaca;">
+                        فشل الوصول للـ API
+                    </span>
+                </div>
+                <div class="result-empty">
+                    تعذر الحصول على نتيجة من الخادم. تأكد أن <code>uvicorn</code> يعمل ثم أعد المحاولة.
+                </div>
+            `;
+            statusText.textContent = "تعذر الاتصال بالـ API المحلي.";
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<span>تحليل</span><span>⚡</span>';
+        }
+    }
+
+    textInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            analyze();
+        }
+    });
+
+//    const voiceBtn = document.getElementById("voiceBtn");
+//    voiceBtn.addEventListener("click", () => {
+ //       alert("🎤 ميزة إدخال الصوت سيتم تفعيلها لاحقاً في تطوير المشروع.");
+   // });
+
+    /* ═══════════════════════════════════════════════════════════
+       🧠 NEURAL NETWORK ANIMATION
+       ═══════════════════════════════════════════════════════════ */
+
+    const canvas = document.getElementById('neuralCanvas');
+    const ctx = canvas.getContext('2d');
+    let animationId = null;
+    let nodes = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    class Node {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.vx = (Math.random() - 0.5) * 0.3;
+            this.vy = (Math.random() - 0.5) * 0.3;
+            this.radius = Math.random() * 2 + 1;
+
+            const colors = [
+                'rgba(56, 189, 248, 0.8)',
+                'rgba(96, 165, 250, 0.8)',
+                'rgba(139, 92, 246, 0.8)',
+                'rgba(167, 139, 250, 0.8)',
+                'rgba(34, 211, 238, 0.8)'
+            ];
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+
+            if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+            if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = this.color;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    }
+
+    function drawConnection(node1, node2, distance, maxDistance) {
+        const opacity = (1 - distance / maxDistance) * 0.4;
+
+        const gradient = ctx.createLinearGradient(
+            node1.x, node1.y,
+            node2.x, node2.y
+        );
+        gradient.addColorStop(0, node1.color.replace('0.8)', `${opacity})`));
+        gradient.addColorStop(1, node2.color.replace('0.8)', `${opacity})`));
+
+        ctx.beginPath();
+        ctx.moveTo(node1.x, node1.y);
+        ctx.lineTo(node2.x, node2.y);
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const maxDistance = 150;
+
+        nodes.forEach(node => {
+            node.update();
+            node.draw();
+        });
+
+        for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+                const dx = nodes[i].x - nodes[j].x;
+                const dy = nodes[i].y - nodes[j].y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < maxDistance) {
+                    drawConnection(nodes[i], nodes[j], distance, maxDistance);
+                }
+            }
+        }
+
+        animationId = requestAnimationFrame(animate);
+    }
+
+    function startNeuralNetwork() {
+        if (animationId) return;
+
+        resizeCanvas();
+
+        nodes = [];
+        for (let i = 0; i < 50; i++) {
+            nodes.push(new Node());
+        }
+
+        animate();
+    }
+
+    function stopNeuralNetwork() {
+        if (animationId) {
+            cancelAnimationFrame(animationId);
+            animationId = null;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    window.addEventListener('resize', () => {
+        if (document.body.classList.contains('ai-mode')) {
+            resizeCanvas();
+        }
+    });
+
+    function toggleMode() {
+    const curtain = document.getElementById("aiCurtain");
+    const btn = document.getElementById("modeToggle");
+
+    if (!document.body.classList.contains("ai-mode")) {
+        // دخول AI MODE
+        document.body.classList.add("ai-mode");
+        startNeuralNetwork();
+
+        curtain.classList.add("active");
+        btn.textContent = "⬅ REGULAR MODE";
+
+    } else {
+        // رجوع Regular Mode
+        document.body.classList.remove("ai-mode");
+        stopNeuralNetwork();
+
+        btn.textContent = "⚡ AI MODE";
+    }
+}
+function closeCurtain() {
+    const curtain = document.getElementById("aiCurtain");
+
+    curtain.classList.add("hide");
+
+    setTimeout(() => {
+        curtain.classList.remove("active", "hide");
+    }, 1000);
+}
+
+
+</script>
+
+</body>
+</html>

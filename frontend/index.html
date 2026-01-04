@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome | Arabic Intent AI</title>
+
+    <style>
+        /* ===== Page Transition ===== */
+.page-wrapper {
+    animation: pageEnter 0.9s ease forwards;
+}
+
+.page-exit {
+    animation: pageExit 0.6s ease forwards;
+}
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+        filter: blur(12px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes pageExit {
+    from {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.08);
+        filter: blur(16px);
+    }
+}
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: radial-gradient(circle at top, #020617, #000);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            animation: fadeIn 1.4s ease forwards;
+        }
+
+        h1 {
+            font-size: 46px;
+            font-weight: 900;
+            margin-bottom: 14px;
+            color: #a78bfa;
+            text-shadow:
+                0 0 15px #a78bfa,
+                0 0 35px #6366f1;
+        }
+
+        p {
+            font-size: 18px;
+            color: #9ca3af;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 18px 46px;
+            font-size: 20px;
+            font-weight: 900;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            color: #020617;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            box-shadow:
+                0 0 25px rgba(34,197,94,0.9),
+                0 0 60px rgba(22,163,74,0.8);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.08);
+            box-shadow:
+                0 0 40px rgba(34,197,94,1),
+                0 0 90px rgba(22,163,74,1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+  <div class="page-wrapper" id="page">
+    <div class="container">
+        <h1>🚀 Built by Yousef Aljamaan 🚀</h1>
+        <p>Arabic Intent Analysis • AI System</p>
+
+        <button class="btn" onclick="goToApp()">
+            Go to my AI Program 🚀
+        </button>
+    </div>
+  </div>
+
+  <script>
+    function goToApp() {
+        const page = document.getElementById("page");
+        page.classList.add("exit");
+
+        setTimeout(() => {
+            window.location.href = "app.html";
+        }, 650);
+    }
+  </script>
+</body>
+
+</html>
